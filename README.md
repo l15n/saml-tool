@@ -10,7 +10,11 @@ the point.
 > private keys in plaintext in a local SQLite file. Never use real keys, never
 > point it at production, never expose it on a network.
 
-Status: under construction.
+Status: phase 1. You can register applications, import certificates, define
+known users with arbitrary claims, and sign in (SP-initiated or IdP-initiated).
+Certificate generation, export/import and fault injection are not built yet.
+
+How to test against a real SP: [docs/e2e.md](docs/e2e.md).
 
 ## Run
 
