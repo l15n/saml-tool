@@ -24,12 +24,22 @@ gem "tzinfo-data", platforms: %i[ windows jruby ]
 # Reduces boot times through caching; required in config/boot.rb
 gem "bootsnap", require: false
 
+# SAML response signing (we build the XML ourselves)
+gem "nokogiri", ">= 1.19.1"
+gem "xmldsig", "~> 0.7"
+
 group :development, :test do
   # See https://guides.rubyonrails.org/debugging_rails_applications.html#debugging-with-the-debug-gem
   gem "debug", platforms: %i[ mri windows ], require: "debug/prelude"
 
   # Omakase Ruby styling [https://github.com/rails/rubocop-rails-omakase/]
   gem "rubocop-rails-omakase", require: false
+end
+
+group :test do
+  # Independent SAML SP used to verify what we generate
+  gem "ruby-saml", ">= 1.18.0"
+  gem "cgi" # no longer a default gem on Ruby 4.0
 end
 
 group :development do
