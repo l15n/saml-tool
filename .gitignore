@@ -31,3 +31,6 @@
 /public/assets
 /node_modules
 .DS_Store
+
+# Local, company-specific agent instructions
+/CLAUDE.local.md
