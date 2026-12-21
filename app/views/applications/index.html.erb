@@ -1,0 +1,19 @@
+<h1>Applications</h1>
+<p><%= link_to "New application", new_application_path, role: "button" %></p>
+<% if @applications.empty? %>
+  <p class="muted">No applications yet. Add the SP you want to test.</p>
+<% else %>
+  <table>
+    <thead><tr><th>Name</th><th>Slug</th><th>Audience</th><th></th></tr></thead>
+    <tbody>
+      <% @applications.each do |app| %>
+        <tr>
+          <td><%= link_to app.name, app %></td>
+          <td><code><%= app.slug %></code></td>
+          <td><%= app.sp_entity_id %></td>
+          <td><%= link_to "Login", idp_init_path(slug: app.slug) %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% end %>

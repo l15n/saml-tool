@@ -1,0 +1,11 @@
+<h1>Import certificate</h1>
+<p class="muted">Test keys only. The private key is stored in plaintext in the local database. Leave it empty for a public-only certificate.</p>
+<%= form_with model: @certificate, url: certificates_path, scope: :certificate do |f| %>
+  <% if @certificate.errors.any? %>
+    <article class="flash flash-alert"><ul><% @certificate.errors.full_messages.each do |m| %><li><%= m %></li><% end %></ul></article>
+  <% end %>
+  <label>Name <%= f.text_field :name, required: true %></label>
+  <label>Certificate (PEM) <%= f.text_area :certificate_pem, rows: 8, required: true, placeholder: "-----BEGIN CERTIFICATE-----" %></label>
+  <label>Private key (PEM, optional) <%= f.text_area :private_key_pem, rows: 8, value: nil, placeholder: "-----BEGIN PRIVATE KEY-----" %></label>
+  <%= f.submit "Save" %>
+<% end %>

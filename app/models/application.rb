@@ -8,6 +8,8 @@ class Application < ApplicationRecord
   has_many :users, dependent: :destroy
 
   validates :slug, presence: true, uniqueness: true, format: { with: /\A[a-z0-9][a-z0-9_-]*\z/, message: "may only contain a-z, 0-9, _ and -" }
+  before_validation { self.idp_entity_id = "urn:saml-tool:#{slug}" if idp_entity_id.blank? && slug.present? }
+
   validates :name, :sp_entity_id, :idp_entity_id, presence: true
   validates :acs_url, presence: true
   validate :acs_url_is_http

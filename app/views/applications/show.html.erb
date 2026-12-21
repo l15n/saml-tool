@@ -1,0 +1,52 @@
+<h1><%= @application.name %></h1>
+<p>
+  <%= link_to "Edit", edit_application_path(@application.slug), role: "button", class: "secondary" %>
+  <%= button_to "Delete", application_path(@application.slug), method: :delete, class: "secondary outline", form: { data: { turbo_confirm: "Delete this application?" }, style: "display:inline" } %>
+</p>
+
+<h2>Give these to the SP</h2>
+<dl>
+  <dt>Sign-in (SSO) URL</dt><dd><code><%= sso_url(slug: @application.slug) %></code></dd>
+  <dt>IdP entity ID</dt><dd><code><%= @application.idp_entity_id %></code></dd>
+  <dt>Metadata</dt><dd><code><%= metadata_url(slug: @application.slug) %></code></dd>
+  <dt>Signing certificate(s) to upload</dt>
+  <dd>
+    <% if @application.certificates.empty? %><span class="muted">none published</span><% end %>
+    <% @application.certificates.each do |c| %>
+      <%= link_to c.name, certificate_path(c, format: :pem) %> <code class="fp"><%= c.fingerprint %></code><br>
+    <% end %>
+  </dd>
+</dl>
+
+<h2>SP settings</h2>
+<dl>
+  <dt>Audience</dt><dd><%= @application.sp_entity_id %></dd>
+  <dt>ACS URL</dt><dd><%= @application.acs_url %></dd>
+  <dt>Signs with</dt>
+  <dd>
+    <% if @application.signing_certificate %>
+      <%= link_to @application.signing_certificate.name, @application.signing_certificate %>
+      <code class="fp"><%= @application.signing_certificate.fingerprint %></code>
+      <% unless @application.certificate_ids.include?(@application.signing_certificate_id) %><mark>not published</mark><% end %>
+    <% else %><mark>no signing certificate</mark><% end %>
+  </dd>
+</dl>
+
+<h2>Users</h2>
+<p><%= link_to "New user", new_application_user_path(@application.slug), role: "button" %>
+   <%= link_to "Log in as a new user (IdP-initiated)", idp_init_path(slug: @application.slug), role: "button", class: "secondary" %></p>
+<table>
+  <thead><tr><th>Label</th><th>NameID</th><th>Attributes</th><th></th></tr></thead>
+  <tbody>
+    <% @application.users.order(:label).each do |u| %>
+      <tr>
+        <td><%= u.label %></td><td><%= u.name_id %></td>
+        <td><%= u.attribute_list.map { |a| a["name"] }.join(", ") %></td>
+        <td>
+          <%= link_to "Log in", idp_init_path(slug: @application.slug, user_id: u.id) %> ·
+          <%= link_to "Edit", edit_application_user_path(@application.slug, u) %>
+        </td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>

@@ -1,0 +1,43 @@
+<%= form_with model: application, url: (application.new_record? ? applications_path : application_path(application.slug)), scope: :application do |f| %>
+  <% if application.errors.any? %>
+    <article class="flash flash-alert">
+      <ul><% application.errors.full_messages.each do |m| %><li><%= m %></li><% end %></ul>
+    </article>
+  <% end %>
+  <div class="grid">
+    <label>Name <%= f.text_field :name, required: true %></label>
+    <label>Slug <%= f.text_field :slug, required: true, placeholder: "my-sp", pattern: "[a-z0-9][a-z0-9_-]*" %></label>
+  </div>
+  <label>SP entity ID (audience) <%= f.text_field :sp_entity_id, required: true %></label>
+  <label>ACS URL <%= f.url_field :acs_url, required: true %></label>
+  <label>Default RelayState <%= f.text_field :default_relay_state %></label>
+  <label>IdP entity ID
+    <%= f.text_field :idp_entity_id, placeholder: "defaults to urn:saml-tool:<slug>" %>
+    <small>Stored with the application, not derived from the host, so a shared config works anywhere.</small>
+  </label>
+  <div class="grid">
+    <label>NameID format <%= f.select :name_id_format, Application::NAME_ID_FORMATS %></label>
+    <label>Validity (seconds) <%= f.number_field :validity_seconds, min: 0 %></label>
+    <label>Clock-skew backdating (seconds) <%= f.number_field :skew_seconds, min: 0 %></label>
+  </div>
+  <label>AuthnContext class <%= f.text_field :authn_context %></label>
+  <fieldset>
+    <legend>Signing</legend>
+    <label><%= f.check_box :sign_assertion %> Sign assertion</label>
+    <label><%= f.check_box :sign_response %> Sign response</label>
+    <div class="grid">
+      <label>Signature <%= f.select :signature_algorithm, Saml::ResponseBuilder::SIGNATURE_METHODS.keys %></label>
+      <label>Digest <%= f.select :digest_algorithm, Saml::ResponseBuilder::DIGEST_METHODS.keys %></label>
+    </div>
+    <label>Signing certificate
+      <%= f.collection_select :signing_certificate_id, Certificate.where.not(private_key_pem: [ nil, "" ]).order(:name), :id, :name, include_blank: "(none)" %>
+      <small>Only certificates with a private key. It does not have to be published.</small>
+    </label>
+    <p>Published in metadata:</p>
+    <% Certificate.order(:name).each do |c| %>
+      <label><%= check_box_tag "application[certificate_ids][]", c.id, application.certificate_ids.include?(c.id), id: "pub_#{c.id}" %>
+        <%= c.name %> <code class="fp"><%= c.fingerprint.first(16) %></code></label>
+    <% end %>
+  </fieldset>
+  <%= f.submit "Save" %>
+<% end %>

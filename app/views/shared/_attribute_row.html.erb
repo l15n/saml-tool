@@ -1,0 +1,6 @@
+<div class="attr-row">
+  <input type="text" name="attributes[<%= index %>][name]" value="<%= row["name"] %>" placeholder="attribute name">
+  <textarea name="attributes[<%= index %>][values]" rows="1"><%= Array(row["values"]).join("\n") %></textarea>
+  <input type="text" name="attributes[<%= index %>][name_format]" value="<%= row["name_format"] %>" placeholder="…attrname-format:basic">
+  <input type="text" name="attributes[<%= index %>][xsi_type]" value="<%= row["xsi_type"] %>" placeholder="xs:string">
+</div>

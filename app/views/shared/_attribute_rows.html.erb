@@ -1,0 +1,11 @@
+<%# rows: array of { "name", "values", "name_format", "xsi_type" } hashes. Blank rows are ignored on submit. %>
+<div data-controller="rows" data-action="attrs:fill@document->rows#fill">
+  <div class="attr-row muted"><span>Name</span><span>Values (one per line)</span><span>Name format</span><span>xsi:type</span></div>
+  <div data-rows-target="list">
+    <% (rows.to_a + [ {}, {} ]).each_with_index do |row, i| %>
+      <%= render "shared/attribute_row", row: row, index: i %>
+    <% end %>
+  </div>
+  <template data-rows-target="template"><%= render "shared/attribute_row", row: {}, index: "NEW_INDEX" %></template>
+  <button type="button" class="secondary outline" data-action="rows#add">Add attribute</button>
+</div>

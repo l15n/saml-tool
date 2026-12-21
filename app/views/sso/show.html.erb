@@ -1,0 +1,75 @@
+<h1>Sign in to <%= @application.name %></h1>
+
+<% if @idp_initiated %>
+  <p class="muted">IdP-initiated: there is no AuthnRequest.</p>
+<% elsif !@saml_request.present? %>
+  <p class="muted">No SAMLRequest received. You can still build a response.</p>
+<% elsif @saml_request.logout_request? %>
+  <article class="flash flash-alert">LogoutRequest received; single logout is not supported.</article>
+<% elsif @saml_request.error %>
+  <article class="flash flash-alert">
+    <p>Could not parse the SAMLRequest: <%= @saml_request.error %></p>
+    <pre class="xml"><%= @saml_request.raw.truncate(2000) %></pre>
+  </article>
+<% else %>
+  <details open>
+    <summary>AuthnRequest received</summary>
+    <dl>
+      <dt>ID</dt><dd><%= @saml_request.id %></dd>
+      <dt>Issuer</dt><dd><%= @saml_request.issuer %>
+        <% if @saml_request.issuer != @application.sp_entity_id %><mark>differs from the audience <%= @application.sp_entity_id %></mark><% end %></dd>
+      <dt>ACS URL</dt><dd><%= @saml_request.acs_url %>
+        <% if @saml_request.acs_url.present? && @saml_request.acs_url != @application.acs_url %><mark>differs from the configured <%= @application.acs_url %></mark><% end %></dd>
+      <dt>Destination</dt><dd><%= @saml_request.destination %></dd>
+      <dt>NameID format requested</dt><dd><%= @saml_request.name_id_policy_format %></dd>
+      <dt>RelayState</dt><dd><%= params[:RelayState] %></dd>
+    </dl>
+    <pre class="xml"><%= @saml_request.xml %></pre>
+  </details>
+<% end %>
+
+<%# Cross-origin POST to the SP happens on the next page, so Turbo must not intercept this form. %>
+<%= form_with url: sso_response_path(slug: @application.slug), method: :post, data: { turbo: false } do |f| %>
+  <%= hidden_field_tag :in_response_to, (@saml_request&.valid? ? @saml_request.id : nil) %>
+  <%= hidden_field_tag :relay_state, @relay_state %>
+  <%= hidden_field_tag :requested_acs_url, @saml_request&.acs_url %>
+
+  <div data-controller="user-picker" data-user-picker-users-value="<%= @application.users.to_h { |u| [ u.id.to_s, { name_id: u.name_id, name_id_format: u.name_id_format, attribute_list: u.attribute_list } ] }.to_json %>">
+    <label>Known user
+      <select data-user-picker-target="select" data-action="user-picker#pick">
+        <option value="">(new user)</option>
+        <% @application.users.order(:label).each do |u| %>
+          <option value="<%= u.id %>" <%= "selected" if u == @user %>><%= u.label %> (<%= u.name_id %>)</option>
+        <% end %>
+      </select>
+      <small>Fills the NameID and claims below; edit them freely before signing in.</small>
+    </label>
+
+    <div class="grid">
+      <label>NameID
+        <%= text_field_tag :name_id, @user&.name_id || "test-#{Time.current.strftime('%Y%m%d%H%M%S')}@example.test", required: true, data: { user_picker_target: "nameId" } %>
+      </label>
+      <label>NameID format
+        <%= select_tag :name_id_format, options_for_select(Application::NAME_ID_FORMATS, @user&.name_id_format.presence || @application.name_id_format), data: { user_picker_target: "nameIdFormat" } %>
+      </label>
+    </div>
+  </div>
+
+  <h3>Claims</h3>
+  <%= render "shared/attribute_rows", rows: (@user&.attribute_list || []) %>
+
+  <fieldset>
+    <legend>Delivery</legend>
+    <% if @saml_request&.valid? && @saml_request.acs_url.present? && @saml_request.acs_url != @application.acs_url %>
+      <label><%= check_box_tag :use_requested_acs, "1" %> Send to the ACS URL from the request instead of the configured one</label>
+    <% end %>
+    <p>Posting to <code><%= @application.acs_url %></code></p>
+    <label>Signing certificate
+      <%= select_tag :signing_certificate_id, options_from_collection_for_select(@certificates, :id, ->(c) { "#{c.name} (#{c.fingerprint.first(12)})" }, @application.signing_certificate_id), include_blank: @certificates.empty? %>
+      <small>Override for this login only.</small>
+    </label>
+    <label><%= check_box_tag :preview, "1" %> Preview the signed XML before sending</label>
+  </fieldset>
+
+  <%= submit_tag "Sign in" %>
+<% end %>

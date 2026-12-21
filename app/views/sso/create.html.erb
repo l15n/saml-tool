@@ -1,0 +1,16 @@
+<%# Full page load: the hidden form below posts straight to the SP's ACS. %>
+<h1>Sending response to <%= @application.name %></h1>
+<p>Signed with <strong><%= @signed_with.name %></strong> <code class="fp"><%= @signed_with.fingerprint %></code></p>
+
+<%= form_tag @acs_url, method: :post, id: "acs-form", data: { turbo: false }, authenticity_token: false, enforce_utf8: false do %>
+  <%= hidden_field_tag "SAMLResponse", @saml_response, id: nil %>
+  <%= hidden_field_tag "RelayState", @relay_state, id: nil if @relay_state %>
+  <%= submit_tag "Send to #{@acs_url}" %>
+<% end %>
+
+<% if @preview %>
+  <h2>Signed response</h2>
+  <pre class="xml"><%= Nokogiri::XML(@response_xml, &:noblanks).to_xml(indent: 2) %></pre>
+<% else %>
+  <%= javascript_tag nonce: true do %>document.getElementById("acs-form").submit();<% end %>
+<% end %>

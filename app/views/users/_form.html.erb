@@ -1,0 +1,13 @@
+<%= form_with model: user, url: (user.new_record? ? application_users_path(application.slug) : application_user_path(application.slug, user)), scope: :user do |f| %>
+  <% if user.errors.any? %>
+    <article class="flash flash-alert"><ul><% user.errors.full_messages.each do |m| %><li><%= m %></li><% end %></ul></article>
+  <% end %>
+  <div class="grid">
+    <label>Label <%= f.text_field :label, required: true %></label>
+    <label>NameID <%= f.text_field :name_id, required: true %></label>
+    <label>NameID format (override) <%= f.select :name_id_format, Application::NAME_ID_FORMATS, include_blank: "(application default)" %></label>
+  </div>
+  <h3>Attributes</h3>
+  <%= render "shared/attribute_rows", rows: user.attribute_list %>
+  <%= f.submit "Save" %>
+<% end %>

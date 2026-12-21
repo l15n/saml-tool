@@ -1,0 +1,12 @@
+<h1><%= @certificate.name %></h1>
+<dl>
+  <dt>Subject</dt><dd><%= @certificate.subject %></dd>
+  <dt>Fingerprint (SHA-256)</dt><dd><code class="fp"><%= @certificate.fingerprint %></code></dd>
+  <dt>Valid</dt><dd><%= @certificate.not_before %> – <%= @certificate.not_after %></dd>
+  <dt>Private key</dt><dd><%= @certificate.signing_capable? ? "stored (never displayed)" : "none: can be published but cannot sign" %></dd>
+</dl>
+<p>
+  <%= link_to "Download certificate (PEM)", certificate_path(@certificate, format: :pem), role: "button" %>
+  <%= button_to "Delete", certificate_path(@certificate), method: :delete, class: "secondary outline", form: { data: { turbo_confirm: "Delete this certificate?" }, style: "display:inline" } %>
+</p>
+<pre class="xml"><%= @certificate.certificate_pem %></pre>
