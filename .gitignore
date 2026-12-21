@@ -1,0 +1,33 @@
+# Bundler / Ruby
+/.bundle
+/vendor/bundle
+
+# Logs, temp, local DB (holds private keys: test keys only)
+/log/*
+/tmp/*
+!/log/.keep
+!/tmp/.keep
+/storage/*
+!/storage/.keep
+/db/*.sqlite3
+/db/*.sqlite3-*
+
+# Key material and exported bundles (may contain private keys)
+*.pem
+*.key
+*.p12
+/config/saml-tool.local.*
+/export/
+/exports/
+*.saml-tool.json
+
+# Env and local settings
+/.env*
+!/.env.example
+/config/master.key
+/config/credentials/*.key
+
+# Assets
+/public/assets
+/node_modules
+.DS_Store

@@ -1,0 +1,9 @@
+#!/usr/bin/env ruby
+# Run saml-tool on its fixed port (default 19190, override with PORT), bound to
+# 127.0.0.1 only. Binding is configured in config/puma.rb.
+# Optional TLS: TLS_CERT=/path/cert.pem TLS_KEY=/path/key.pem bin/dev
+# Extra allowed hosts: SAML_TOOL_HOSTS=host1,host2 bin/dev
+ENV["PORT"] ||= "19190"
+ENV["RAILS_ENV"] ||= "development"
+ENV["RAILS_LOG_TO_STDOUT"] ||= "1"
+exec "bundle", "exec", "puma", "-C", "config/puma.rb", *ARGV
