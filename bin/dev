@@ -1,8 +1,24 @@
 #!/usr/bin/env ruby
 # Run saml-tool on its fixed port (default 19190, override with PORT), bound to
 # 127.0.0.1 only. Binding is configured in config/puma.rb.
-# Optional TLS: TLS_CERT=/path/cert.pem TLS_KEY=/path/key.pem bin/dev
-# Extra allowed hosts: SAML_TOOL_HOSTS=host1,host2 bin/dev
+#
+# Settings can live in a gitignored .env.local (KEY=value lines, # comments,
+# a leading ~ expands to your home directory); real environment variables win:
+#   TLS_CERT=~/path/cert.pem
+#   TLS_KEY=~/path/key.pem
+#   SAML_TOOL_HOSTS=host1,host2
+File.foreach(File.expand_path("../.env.local", __dir__)) do |line|
+  line = line.strip
+  next if line.empty? || line.start_with?("#")
+
+  key, value = line.split("=", 2)
+  next unless key && value
+
+  value = value.strip.delete_prefix('"').delete_suffix('"').delete_prefix("'").delete_suffix("'")
+  value = File.expand_path(value) if value.start_with?("~/")
+  ENV[key.strip] ||= value
+end if File.exist?(File.expand_path("../.env.local", __dir__))
+
 ENV["PORT"] ||= "19190"
 ENV["RAILS_ENV"] ||= "development"
 ENV["RAILS_LOG_TO_STDOUT"] ||= "1"

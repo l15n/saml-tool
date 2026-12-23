@@ -33,6 +33,11 @@ bin/rubocop
   to 127.0.0.1 and has a certificate).
 - HTTPS (optional): `TLS_CERT=/path/cert.pem TLS_KEY=/path/key.pem bin/dev`.
   Paths only; certificates and keys are never stored in this repo.
+- Put these settings once in a gitignored `.env.local` (see
+  `.env.local.example`) and `bin/dev` picks them up. Real environment
+  variables win over the file.
+- The SQLite database holds private keys in plaintext (test keys only), so it
+  is created readable by you only (0600).
 
 ## Making a test certificate
 

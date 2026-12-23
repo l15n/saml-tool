@@ -24,6 +24,7 @@
 # Env and local settings
 /.env*
 !/.env.example
+!/.env.local.example
 /config/master.key
 /config/credentials/*.key
 
