@@ -46,7 +46,7 @@ openssl req -x509 -newkey rsa:2048 -nodes -days 365 \
   -subj "/CN=saml-tool-test" -keyout idp-key.pem -out idp-cert.pem
 ```
 
-(`*.pem` is gitignored.) Certificate generation inside the app is planned.
+(`*.pem` is gitignored.) The app can also generate certificates (Certificates → Generate).
 
 ## Sharing presets
 

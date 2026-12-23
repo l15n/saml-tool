@@ -46,4 +46,29 @@ class CertificateTest < ActiveSupport::TestCase
     future = TestCertificates.generate(not_before: Time.now + 3600, not_after: Time.now + 7200)
     assert Certificate.from_pem(name: "new", certificate_pem: future.cert.to_pem).tap(&:valid?).not_yet_valid?
   end
+
+  test "generate makes a signing-capable self-signed certificate" do
+    cert = Certificate.generate(name: "gen", common_name: "idp.example.test")
+    assert cert.save, cert.errors.full_messages.inspect
+    assert cert.generated?
+    assert cert.signing_capable?
+    assert_equal "/CN=idp.example.test", cert.subject
+    assert cert.x509.verify(cert.x509.public_key)
+    assert_equal 2048, cert.private_key.n.num_bits
+  end
+
+  test "generate can make expired and not-yet-valid certificates" do
+    expired = Certificate.generate(name: "old", not_before: 3.days.ago, not_after: 1.day.ago)
+    assert expired.save
+    assert expired.expired?
+    future = Certificate.generate(name: "new", not_before: 1.day.from_now, not_after: 3.days.from_now)
+    assert future.save
+    assert future.not_yet_valid?
+  end
+
+  test "generate rejects an end date before the start date" do
+    cert = Certificate.generate(name: "bad", not_before: 1.day.from_now, not_after: 1.day.ago)
+    assert_not cert.valid?
+    assert cert.errors[:not_after].any?
+  end
 end

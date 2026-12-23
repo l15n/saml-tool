@@ -6,7 +6,12 @@ Rails.application.routes.draw do
   resources :applications, param: :slug do
     resources :users, except: %i[index show]
   end
-  resources :certificates, only: %i[index new create show destroy]
+  resources :certificates, only: %i[index new create show destroy] do
+    collection do
+      get :new_generated
+      post :generate
+    end
+  end
 
   # What an SP talks to
   match "apps/:slug/sso", to: "sso#show", via: %i[get post], as: :sso

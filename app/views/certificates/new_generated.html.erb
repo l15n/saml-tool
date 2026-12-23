@@ -1,0 +1,16 @@
+<h1>Generate certificate</h1>
+<p class="muted">Makes a self-signed RSA 2048 certificate and key. Test keys only; the private key is stored in plaintext in the local database. Pick past dates to make an already-expired certificate, or future ones for a not-yet-valid one.</p>
+<%= form_with model: @certificate, url: generate_certificates_path, scope: :certificate do |f| %>
+  <% if @certificate.errors.any? %>
+    <article class="flash flash-alert"><ul><% @certificate.errors.full_messages.each do |m| %><li><%= m %></li><% end %></ul></article>
+  <% end %>
+  <div class="grid">
+    <label>Name <%= f.text_field :name, required: true, placeholder: "idp-2027" %></label>
+    <label>Common name <%= text_field_tag "certificate[common_name]", params.dig(:certificate, :common_name), placeholder: "defaults to the name" %></label>
+  </div>
+  <div class="grid">
+    <label>Valid from <%= f.date_field :not_before, value: params.dig(:certificate, :not_before) || Date.current - 1 %></label>
+    <label>Valid until <%= f.date_field :not_after, value: params.dig(:certificate, :not_after) || Date.current + 365 %></label>
+  </div>
+  <%= f.submit "Generate" %>
+<% end %>

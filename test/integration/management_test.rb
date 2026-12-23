@@ -25,6 +25,24 @@ class ManagementTest < ActionDispatch::IntegrationTest
     assert_response :success
   end
 
+  test "generate a certificate with chosen dates" do
+    get new_generated_certificates_path
+    assert_response :success
+    post generate_certificates_path, params: { certificate: { name: "gen", common_name: "", not_before: "2020-01-01", not_after: "2020-06-01" } }
+    cert = Certificate.find_by!(name: "gen")
+    assert_redirected_to certificate_path(cert)
+    assert cert.expired?
+    assert cert.signing_capable?
+    follow_redirect!
+    assert_no_match "PRIVATE KEY", response.body
+  end
+
+  test "generate with a bad range re-renders the form" do
+    post generate_certificates_path, params: { certificate: { name: "gen", not_before: "2030-01-01", not_after: "2020-01-01" } }
+    assert_response :unprocessable_content
+    assert_equal 0, Certificate.count
+  end
+
   test "invalid certificate re-renders the form" do
     post certificates_path, params: { certificate: { name: "bad", certificate_pem: "nope", private_key_pem: "" } }
     assert_response :unprocessable_content
