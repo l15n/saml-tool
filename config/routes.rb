@@ -19,6 +19,11 @@ Rails.application.routes.draw do
     end
   end
 
+  resource :bundle, only: :show do
+    post :export
+    post :import
+  end
+
   # What an SP talks to
   match "apps/:slug/sso", to: "sso#show", via: %i[get post], as: :sso
   get "apps/:slug/idp-init", to: "sso#show", defaults: { idp_initiated: true }, as: :idp_init

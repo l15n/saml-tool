@@ -1,0 +1,20 @@
+<h1>Import / export</h1>
+<p class="muted">A bundle is a JSON file with applications, users and certificates, for sharing a setup between instances. Import adds and updates; it never deletes, and it never replaces a stored private key with a blank one.</p>
+
+<h2>Export</h2>
+<%= form_with url: export_bundle_path, method: :post do %>
+  <label>
+    <%= check_box_tag :include_private_keys, "1" %>
+    Include private keys
+  </label>
+  <p class="muted">Off by default. A bundle with keys lets anyone sign for the SPs that trust those certificates. These are test keys, but pass such a file only through a private channel (a password manager), never Slack or a repository. <code>*.saml-tool.json</code> is gitignored here.</p>
+  <%= submit_tag "Download bundle" %>
+<% end %>
+
+<h2>Import</h2>
+<%= form_with url: import_bundle_path, method: :post, multipart: true do %>
+  <label>File <%= file_field_tag :file, accept: ".json,application/json" %></label>
+  <label>…or paste JSON <%= text_area_tag :json, nil, rows: 6 %></label>
+  <%= submit_tag "Import" %>
+<% end %>
+<p class="muted">From the command line: <code>bin/rails 'config:import[path/to/bundle.json]'</code>. To import on every start, set <code>SAML_TOOL_IMPORT=path</code> (for example in <code>.env.local</code>).</p>

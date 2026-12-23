@@ -146,14 +146,6 @@ class SsoFlowTest < ActionDispatch::IntegrationTest
 
   private
 
-  def with_forgery_protection
-    old = ActionController::Base.allow_forgery_protection
-    ActionController::Base.allow_forgery_protection = true
-    yield
-  ensure
-    ActionController::Base.allow_forgery_protection = old
-  end
-
   # Fetches a real token from a page with a form, as a browser would.
   def csrf_headers
     get idp_init_path(slug: "demo")

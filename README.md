@@ -53,3 +53,13 @@ openssl req -x509 -newkey rsa:2048 -nodes -days 365 \
 Applications, users and certificates are meant to be shared as a versioned
 JSON bundle. A bundle that includes private keys must **not** be posted to
 Slack, GitHub or anywhere shared. Exporting private keys is an explicit opt-in.
+
+## Sharing a setup
+
+Import / export (nav bar) writes a versioned JSON bundle of applications,
+users and certificates. Private keys are left out unless you tick the box, and
+such a file must only travel through a private channel. Import is an
+idempotent upsert: it adds and updates, never deletes, and never blanks a
+stored key. Also available as `bin/rails 'config:import[FILE]'`,
+`bin/rails config:export` (`INCLUDE_KEYS=1` adds keys), and
+`SAML_TOOL_IMPORT=FILE` to import at every start.
