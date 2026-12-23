@@ -32,6 +32,47 @@
   </dd>
 </dl>
 
+<h2 id="rotation">Certificates and rotation</h2>
+<p class="muted">Published certificates appear in the metadata. The signing certificate signs the responses and does not have to be published. Rotate by publishing the new one, switching signing to it, then unpublishing the old one. An SP that keeps a single certificate needs the new certificate uploaded after the switch.</p>
+<% if Certificate.none? %>
+  <p>No certificates yet. <%= link_to "Generate one", new_generated_certificates_path %>.</p>
+<% else %>
+  <table>
+    <thead><tr><th>Certificate</th><th>Fingerprint</th><th>Valid</th><th>Published</th><th>Signs</th></tr></thead>
+    <tbody>
+      <% published_ids = @application.certificate_ids %>
+      <% Certificate.order(:name).each do |c| %>
+        <% published = published_ids.include?(c.id) %>
+        <% signing = c.id == @application.signing_certificate_id %>
+        <tr>
+          <td><%= link_to c.name, c %></td>
+          <td><code class="fp"><%= c.fingerprint.first(16) %>…</code></td>
+          <td>
+            <%= c.not_after.to_date %>
+            <% if c.expired? %><mark>expired</mark><% elsif c.not_yet_valid? %><mark>not yet valid</mark><% end %>
+          </td>
+          <td>
+            <% if published %>
+              yes <%= button_to "Unpublish", unpublish_application_certificate_path(@application.slug, c), method: :delete, class: "secondary outline", form: { style: "display:inline" } %>
+            <% else %>
+              no <%= button_to "Publish", publish_application_certificate_path(@application.slug, c), class: "outline", form: { style: "display:inline" } %>
+            <% end %>
+          </td>
+          <td>
+            <% if signing %>
+              <strong>current</strong>
+            <% elsif c.signing_capable? %>
+              <%= button_to "Sign with this", sign_application_certificate_path(@application.slug, c), class: "outline", form: { style: "display:inline" } %>
+            <% else %>
+              <span class="muted">no key</span>
+            <% end %>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% end %>
+
 <h2>Users</h2>
 <p><%= link_to "New user", new_application_user_path(@application.slug), role: "button" %>
    <%= link_to "Log in as a new user (IdP-initiated)", idp_init_path(slug: @application.slug), role: "button", class: "secondary" %></p>
